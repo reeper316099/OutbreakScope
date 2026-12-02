@@ -1,0 +1,7 @@
+{
+  "B1_digest_peak_infectious": 131315.89907069944,
+  "B1_solve_ms_per_scenario": 0.8028410420000001,
+  "cpus": 8,
+  "date": "2026-12-02T23:46:23Z",
+  "runtime": "go1.27.4 darwin/arm64"
+}

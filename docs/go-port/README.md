@@ -11,7 +11,7 @@ Goal: replace Electron and Node with Go while keeping what the app does, how it 
 ## Phases
 
 - [Phase 0: baseline and skeleton](phase-0-baseline.md): measure the JavaScript version; build an empty Wails app to see the floor for size, start-up and memory. **Done.**
-- Phase 1: deterministic core in Go (PRNG, parameters, models, interventions, RK4, derived numbers, scenarios, presets), tested against the same SciPy fixtures and PRNG known answers.
+- [Phase 1: deterministic core in Go](phase-1-deterministic-core.md): PRNG, parameters, models, interventions, RK4, derived numbers, scenarios, presets, tested against the same SciPy fixtures and PRNG known answers. **Done.**
 - Phase 2: stochastic simulators and ensembles (Gillespie, chain-binomial) with goroutines.
 - Phase 3: fit mode (likelihoods, Nelder–Mead, Metropolis, diagnostics) with parallel chains.
 - Phase 4: input and output (CSV import, scenario files, exports, bundled datasets).

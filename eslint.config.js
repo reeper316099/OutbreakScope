@@ -6,6 +6,8 @@ export default tseslint.config(
   {
     ignores: [
       'out/',
+      'go/',
+      'bench/',
       'dist/',
       'coverage/',
       'node_modules/',

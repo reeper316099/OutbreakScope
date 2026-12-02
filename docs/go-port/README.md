@@ -1,0 +1,28 @@
+# Go port of OutbreakScope
+
+Goal: replace Electron and Node with Go while keeping what the app does, how it is tested, and its security rules. The desktop shell becomes [Wails](https://wails.io) (a Go program that shows the UI in the operating system's own web view), and all the maths, file handling and security move to Go. Each phase ends with a report in this folder that compares the Go version with the JavaScript (Electron) version using **numbers measured on the same machine**.
+
+## Decisions
+
+- **UI:** Wails with the existing HTML/CSS/TypeScript UI, bundled without Node (planned: esbuild, which is a Go library). The UI layer is still JavaScript, so this is a Go backend with a web view, not a 100% Go program. Chosen by the project owner on 2026-12-02.
+- **Where it lives:** `go/` in this repository on `main`, next to the existing app. The Electron app keeps working and keeps shipping until the Go app has parity. Nothing is deleted without asking.
+- **Benchmarks:** `bench/` holds the JavaScript baseline and the saved results in `bench/results/`.
+
+## Phases
+
+- [Phase 0: baseline and skeleton](phase-0-baseline.md): measure the JavaScript version; build an empty Wails app to see the floor for size, start-up and memory. **Done.**
+- Phase 1: deterministic core in Go (PRNG, parameters, models, interventions, RK4, derived numbers, scenarios, presets), tested against the same SciPy fixtures and PRNG known answers.
+- Phase 2: stochastic simulators and ensembles (Gillespie, chain-binomial) with goroutines.
+- Phase 3: fit mode (likelihoods, Nelder–Mead, Metropolis, diagnostics) with parallel chains.
+- Phase 4: input and output (CSV import, scenario files, exports, bundled datasets).
+- Phase 5: Wails shell, security rules, and the bridge between the UI and Go.
+- Phase 6: UI parity and end-to-end tests.
+- Phase 7: packaging, CI and release for macOS, Windows and Linux, and the final comparison.
+
+## How the comparison is measured
+
+- Same machine for both (Apple M2, 16 GB, macOS), same workloads, results saved as JSON in `bench/results/`.
+- JavaScript core: `npx vitest run --config bench/vitest.config.ts` (Node 22, one thread, after warm-up).
+- JavaScript app: `node bench/js/app-metrics.cjs <path to the packaged app>` (start-up and memory).
+- Go app: `go run ./cmd/appmetrics` from `go/` (same measurements).
+- Only numbers that were actually run are reported. Anything not measured is marked as such.

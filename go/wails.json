@@ -1,0 +1,11 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "OutbreakScope",
+  "outputfilename": "OutbreakScope",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "assetdir": "frontend/dist",
+  "author": { "name": "reeper316099" },
+  "info": { "productName": "OutbreakScope", "productVersion": "0.2.0" }
+}

@@ -1,0 +1,57 @@
+{
+  "runtime": "node v22.15.1",
+  "date": "2026-12-03T00:58:52.690Z",
+  "B1_solve_ms_per_scenario": 1.1183065420000002,
+  "B1_digest_peak_infectious": 131315.89907069944,
+  "B2_chain_binomial_1000_runs_ms": 1242.5315840000003,
+  "B2_digest_major_outbreaks": 1000,
+  "B2_digest_mean_peak_I": 130083.356,
+  "B3_gillespie_200_runs_ms": 444.0159589999985,
+  "B3_digest_major_outbreaks": 196,
+  "B4_fit_optimize_ms": 1128.7165840000016,
+  "B4_fit_chain_ms_each": [
+    6322.610417000002,
+    6306.9048330000005,
+    6298.375833000002,
+    6295.588249999997
+  ],
+  "B4_fit_assemble_ms": 13.043708999997762,
+  "B4_fit_total_sequential_ms": 26365.239626,
+  "B4_fit_total_parallel_chains_ms": 7464.370710000001,
+  "B4_digest_converged": true,
+  "B4_digest_params": [
+    {
+      "name": "r0",
+      "median": 2.3938567648320124
+    },
+    {
+      "name": "i0",
+      "median": 15.662723589277414
+    },
+    {
+      "name": "rho",
+      "median": 0.2502978743986842
+    }
+  ],
+  "B4_digest_diagnostics": [
+    {
+      "name": "R0",
+      "rhat": 1.000911451286739,
+      "ess": 2206.2556131360648
+    },
+    {
+      "name": "Initially infectious (I0)",
+      "rhat": 1.0011821814124164,
+      "ess": 2183.575916326554
+    },
+    {
+      "name": "Reporting fraction (rho)",
+      "rhat": 1.0034413597075886,
+      "ess": 1288.826251780818
+    }
+  ],
+  "B2_chain_binomial_1000_runs_best_ms": 1242.3752919999997,
+  "B3_gillespie_200_runs_best_ms": 443.63258399999904,
+  "B5_csv_import_100k_rows_ms": 136.14333299999998,
+  "B5_digest_rows": 100000
+}

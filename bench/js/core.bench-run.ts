@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
+import { importCsvText } from '../../src/io/csv';
 import { loadDataset, parseManifest } from '../../src/io/datasets';
 import { makeEvaluator, suggestConfig } from '../../src/sim/fit';
 import { assembleFit, optimizeFit, sampleChain } from '../../src/sim/fitRun';
@@ -118,6 +119,25 @@ it('benchmarks the JavaScript core', () => {
   out['B3_gillespie_200_runs_ms'] = median(b3);
   out['B3_gillespie_200_runs_best_ms'] = Math.min(...b3);
   out['B3_digest_major_outbreaks'] = major3;
+
+  // B5: import a 100,000-row daily CSV (about 1.7 MB): parse, detect columns, validate, build the series; 5 repetitions.
+  const rowsCsv: string[] = ['date,cases'];
+  for (let i = 0; i < 100_000; i++)
+    rowsCsv.push(
+      `${new Date(Date.UTC(1990, 0, 1 + i)).toISOString().slice(0, 10)},${((i * 37) % 500) + 1}`,
+    );
+  const bigCsv = rowsCsv.join('\n') + '\n';
+  importCsvText(bigCsv, 'warm-up');
+  const b5: number[] = [];
+  let imported = 0;
+  for (let rep = 0; rep < 5; rep++) {
+    const t5 = now();
+    const r = importCsvText(bigCsv, 'big');
+    b5.push(now() - t5);
+    imported = r.ok ? r.series.counts.length : -1;
+  }
+  out['B5_csv_import_100k_rows_ms'] = median(b5);
+  out['B5_digest_rows'] = imported;
 
   // B4 takes about a minute, so it only runs when BENCH_FIT=1 (the previous result is kept otherwise).
   if (process.env['BENCH_FIT'] === '1') {

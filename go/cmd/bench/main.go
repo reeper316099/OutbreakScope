@@ -11,8 +11,10 @@ import (
 	"runtime"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/reeper316099/outbreakscope/internal/dataio"
 	"github.com/reeper316099/outbreakscope/internal/sim"
 )
 
@@ -173,6 +175,27 @@ func main() {
 		par = append(par, ms(time.Since(t)))
 	}
 	out["B3_gillespie_200_runs_parallel_ms"] = median(par)
+
+	// B5: import a 100,000-row daily CSV: parse, detect columns, validate, build the series.
+	var csvText strings.Builder
+	csvText.WriteString("date,cases\n")
+	for i := 0; i < 100_000; i++ {
+		day := time.Date(1990, 1, 1+i, 0, 0, 0, 0, time.UTC)
+		csvText.WriteString(day.Format("2006-01-02") + "," + strconv.Itoa((i*37)%500+1) + "\n")
+	}
+	dataio.ImportCsvText(csvText.String(), "warm-up")
+	var imp []float64
+	rows := 0
+	for rep := 0; rep < 5; rep++ {
+		t := time.Now()
+		r := dataio.ImportCsvText(csvText.String(), "big")
+		imp = append(imp, ms(time.Since(t)))
+		if r.OK {
+			rows = len(r.Series.Counts)
+		}
+	}
+	out["B5_csv_import_100k_rows_ms"] = median(imp)
+	out["B5_digest_rows"] = rows
 
 	if os.Getenv("BENCH_FIT") == "1" {
 		benchFit(out)

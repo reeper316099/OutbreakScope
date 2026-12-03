@@ -9,3 +9,5 @@ playwright-report/
 __pycache__/
 .venv/
 go/build/bin/
+go/frontend/dist/*
+!go/frontend/dist/.gitkeep

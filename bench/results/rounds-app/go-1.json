@@ -1,0 +1,26 @@
+{
+  "medianIdleRssMb": 241.359375,
+  "medianStartMs": 535,
+  "runs": [
+    {
+      "startMs": 1087,
+      "idleRssMb": 238.390625
+    },
+    {
+      "startMs": 590,
+      "idleRssMb": 241.359375
+    },
+    {
+      "startMs": 535,
+      "idleRssMb": 240.203125
+    },
+    {
+      "startMs": 525,
+      "idleRssMb": 241.546875
+    },
+    {
+      "startMs": 472,
+      "idleRssMb": 243.15625
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+name: Go release
+
+# Packages the Go version for macOS, Windows and Linux.
+# Run by hand (Actions tab) to get the packages as downloads without publishing anything.
+# Pushing a tag like go-v0.2.0 also publishes them as a PRE-release. The Electron releases (v*) are not affected.
+on:
+  push:
+    tags: ['go-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin/universal
+            tags: ''
+          - os: windows-latest
+            platform: windows/amd64
+            tags: ''
+          - os: ubuntu-24.04
+            platform: linux/amd64
+            tags: webkit2_41
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: go
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Install the system web view (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Build
+        run: |
+          case "$GITHUB_REF" in refs/tags/go-v*) VERSION="${GITHUB_REF#refs/tags/go-v}" ;; *) VERSION=0.2.0-dev ;; esac
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+          go run ./cmd/buildfrontend
+          "$(go env GOPATH)/bin/wails" build -platform "${{ matrix.platform }}" -tags "${{ matrix.tags }}" -ldflags "-X main.version=$VERSION"
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --deep --sign - build/bin/OutbreakScope.app   # ad-hoc: unsigned by a developer, not notarised
+          mkdir -p stage package
+          cp -R build/bin/OutbreakScope.app stage/
+          ln -s /Applications stage/Applications
+          hdiutil create -volname OutbreakScope -srcfolder stage -format UDZO "package/OutbreakScope-$VERSION-mac-universal.dmg"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p package
+          cp ../LICENSE build/bin/LICENSE.txt
+          (cd build/bin && 7z a "../../package/OutbreakScope-$VERSION-windows-x64.zip" OutbreakScope.exe LICENSE.txt)
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p package
+          cp ../LICENSE build/bin/LICENSE
+          tar -C build/bin -czf "package/OutbreakScope-$VERSION-linux-x64.tar.gz" OutbreakScope LICENSE
+      - name: Sizes
+        run: ls -l package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outbreakscope-go-${{ runner.os }}
+          path: go/package/*
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/go-v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Create a pre-release with checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          (cd assets && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "Go version ${GITHUB_REF_NAME#go-v} (preview)" \
+            --notes "Preview of the Go/Wails version of OutbreakScope. Not signed or notarised. See docs/go-port in the repository for what has and has not been tested."

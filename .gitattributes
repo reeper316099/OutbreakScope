@@ -1,0 +1,4 @@
+# Same line endings on every system: tests compare files byte for byte.
+* text=auto eol=lf
+# Test fixtures keep exactly the bytes they were written with (some use CRLF on purpose).
+tests/fixtures/** -text

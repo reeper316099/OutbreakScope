@@ -1,0 +1,18 @@
+{
+  "B1_digest_peak_infectious": 131315.89907069944,
+  "B1_solve_ms_per_scenario": 0.450420375,
+  "B2_chain_binomial_1000_runs_4_workers_ms": 210.121125,
+  "B2_chain_binomial_1000_runs_best_ms": 786.041542,
+  "B2_chain_binomial_1000_runs_ms": 791.409834,
+  "B2_chain_binomial_1000_runs_parallel_best_ms": 141.51775,
+  "B2_chain_binomial_1000_runs_parallel_ms": 142.187292,
+  "B2_digest_major_outbreaks": 1000,
+  "B2_digest_mean_peak_I": 130083.356,
+  "B3_digest_major_outbreaks": 196,
+  "B3_gillespie_200_runs_best_ms": 172.332333,
+  "B3_gillespie_200_runs_ms": 172.55975,
+  "B3_gillespie_200_runs_parallel_ms": 33.053042,
+  "cpus": 8,
+  "date": "2026-12-03T00:40:32Z",
+  "runtime": "go1.27.4 darwin/arm64"
+}

@@ -1,15 +1,20 @@
 {
   "runtime": "node v22.15.1",
-  "date": "2026-12-02T23:35:20.583Z",
-  "B1_solve_ms_per_scenario": 2.933310666,
+  "date": "2026-12-03T00:40:42.958Z",
+  "B1_solve_ms_per_scenario": 1.0979654580000007,
   "B1_digest_peak_infectious": 131315.89907069944,
-  "B2_chain_binomial_1000_runs_ms": 2800.3200419999994,
+  "B2_chain_binomial_1000_runs_ms": 1265.3766670000005,
   "B2_digest_major_outbreaks": 1000,
   "B2_digest_mean_peak_I": 130083.356,
-  "B3_gillespie_200_runs_ms": 1309.1637499999997,
+  "B3_gillespie_200_runs_ms": 432.96341700000085,
   "B3_digest_major_outbreaks": 196,
   "B4_fit_optimize_ms": 3155.360459000003,
-  "B4_fit_chain_ms_each": [17155.077292, 15617.846209000003, 15414.833541, 17062.858125],
+  "B4_fit_chain_ms_each": [
+    17155.077292,
+    15617.846209000003,
+    15414.833541,
+    17062.858125
+  ],
   "B4_fit_assemble_ms": 27.508084000000963,
   "B4_fit_total_sequential_ms": 68433.48371,
   "B4_fit_total_parallel_chains_ms": 20337.945835000006,
@@ -44,5 +49,7 @@
       "rhat": 1.0034413597075886,
       "ess": 1288.826251780818
     }
-  ]
+  ],
+  "B3_gillespie_200_runs_best_ms": 432.17712500000016,
+  "B4_note": "STALE: measured earlier while the machine was busy; re-measured in Phase 3"
 }

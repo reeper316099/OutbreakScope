@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -31,6 +32,17 @@ func median(xs []float64) float64 {
 	s := append([]float64(nil), xs...)
 	sort.Float64s(s)
 	return s[len(s)/2]
+}
+
+// minOf returns the smallest of xs.
+func minOf(xs []float64) float64 {
+	m := xs[0]
+	for _, x := range xs {
+		if x < m {
+			m = x
+		}
+	}
+	return m
 }
 
 // ms converts a duration to fractional milliseconds.
@@ -64,6 +76,101 @@ func main() {
 	}
 	out["B1_solve_ms_per_scenario"] = median(reps)
 	out["B1_digest_peak_infectious"] = peak
+
+	// stochOptions builds the ensemble options exactly as the JavaScript benchmark does.
+	stochOptions := func(population, i0 int64) sim.StochasticOptions {
+		o, err := sim.StochasticOptionsFor(s)
+		if err != nil {
+			panic(err)
+		}
+		o.Population, o.InitialInfected = population, i0
+		return o
+	}
+	// digest summarises the realizations (major outbreaks and mean peak) so results can be compared across languages.
+	digest := func(runs []sim.StochasticRun) (major int, meanPeak float64) {
+		for _, r := range runs {
+			if r.Major {
+				major++
+			}
+			best := 0.0
+			for _, v := range r.I {
+				if v > best {
+					best = v
+				}
+			}
+			meanPeak += best
+		}
+		return major, meanPeak / float64(len(runs))
+	}
+
+	// B2: 1000 chain-binomial realizations, N = 1,000,000, I0 = 20, on one goroutine and on all CPUs.
+	big := stochOptions(1_000_000, 20)
+	if _, err := sim.RunEnsembleSequential(big, 0, 20); err != nil {
+		panic(err)
+	}
+	var seq []float64
+	var runs []sim.StochasticRun
+	var err error
+	for rep := 0; rep < 5; rep++ {
+		t2 := time.Now()
+		runs, err = sim.RunEnsembleSequential(big, 0, 1000)
+		if err != nil {
+			panic(err)
+		}
+		seq = append(seq, ms(time.Since(t2)))
+	}
+	out["B2_chain_binomial_1000_runs_ms"] = median(seq)
+	out["B2_chain_binomial_1000_runs_best_ms"] = minOf(seq)
+	major, meanPeak := digest(runs)
+	out["B2_digest_major_outbreaks"] = major
+	out["B2_digest_mean_peak_I"] = meanPeak
+	var par []float64
+	for rep := 0; rep < 5; rep++ {
+		t := time.Now()
+		if _, err := sim.RunEnsembleWith(context.Background(), big, 1000, 0, nil); err != nil {
+			panic(err)
+		}
+		par = append(par, ms(time.Since(t)))
+	}
+	out["B2_chain_binomial_1000_runs_parallel_ms"] = median(par)
+	out["B2_chain_binomial_1000_runs_parallel_best_ms"] = minOf(par)
+	par = nil
+	for rep := 0; rep < 5; rep++ {
+		t := time.Now()
+		if _, err := sim.RunEnsembleWith(context.Background(), big, 1000, 4, nil); err != nil {
+			panic(err)
+		}
+		par = append(par, ms(time.Since(t)))
+	}
+	out["B2_chain_binomial_1000_runs_4_workers_ms"] = median(par)
+
+	// B3: 200 exact Gillespie realizations, N = 10,000, I0 = 5.
+	small := stochOptions(10_000, 5)
+	if _, err := sim.RunEnsembleSequential(small, 0, 5); err != nil {
+		panic(err)
+	}
+	seq = nil
+	for rep := 0; rep < 5; rep++ {
+		t3 := time.Now()
+		runs, err = sim.RunEnsembleSequential(small, 0, 200)
+		if err != nil {
+			panic(err)
+		}
+		seq = append(seq, ms(time.Since(t3)))
+	}
+	out["B3_gillespie_200_runs_ms"] = median(seq)
+	out["B3_gillespie_200_runs_best_ms"] = minOf(seq)
+	major, _ = digest(runs)
+	out["B3_digest_major_outbreaks"] = major
+	par = nil
+	for rep := 0; rep < 5; rep++ {
+		t := time.Now()
+		if _, err := sim.RunEnsembleWith(context.Background(), small, 200, 0, nil); err != nil {
+			panic(err)
+		}
+		par = append(par, ms(time.Since(t)))
+	}
+	out["B3_gillespie_200_runs_parallel_ms"] = median(par)
 
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Println(string(b))

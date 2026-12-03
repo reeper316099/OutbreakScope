@@ -23,15 +23,17 @@ Not yet ported (later phases): stochastic simulators, fitting, file input and ou
 - **Same answer as JavaScript:** the benchmark scenario's peak infectious count is **131315.89907069944 in both**, identical to every printed digit.
 - Statistical tests for the samplers (chi-square, moments, binomial pmf) pass.
 
-## Speed (measured)
+## Speed (measured, corrected in Phase 2)
 
-Deterministic scenario: validate, solve 365 days with one intervention, compute all key numbers. Median of 5 repetitions of 1,000 runs, after warm-up.
+Deterministic scenario: validate, solve 365 days with one intervention, compute all key numbers. Median of 5 repetitions of 1,000 runs, after warm-up; three alternating rounds of JavaScript and Go.
 
-- **JavaScript (Node 22, one thread): 2.93 ms.**
-- **Go (one goroutine): 0.76 to 0.80 ms** (two runs).
-- Go is about **3.7 times faster** on this workload.
+- **JavaScript (Node 22, one thread): 1.10 ms** (rounds: 1.10, 1.13, 1.16).
+- **Go (one goroutine): 0.45 ms** in all three rounds.
+- Go is about **2.5 times faster** on this workload.
 
-That matters directly for the UI: every slider move recomputes this, so the maths cost per move drops from about 3 ms to under 1 ms. Both are fast enough to feel instant, so the user will not notice the difference on this workload. The gap grows in the later phases, where the heavy work (ensembles and fits) is.
+**Correction:** the first version of this report said 2.93 ms for JavaScript and "3.7 times faster". That JavaScript number was measured while the Mac was overloaded (see the correction in the Phase 0 report) and was wrong. The 2.5 times figure is from the repeated, alternating runs.
+
+Every slider move recomputes this, so the maths cost per move drops from about 1.1 ms to under 0.5 ms. Both are far below what a person can notice, so the user will not feel the difference on this workload. The gap matters more in the heavy workloads of the later phases.
 
 ## Size
 

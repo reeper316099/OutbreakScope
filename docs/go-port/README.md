@@ -12,7 +12,7 @@ Goal: replace Electron and Node with Go while keeping what the app does, how it 
 
 - [Phase 0: baseline and skeleton](phase-0-baseline.md): measure the JavaScript version; build an empty Wails app to see the floor for size, start-up and memory. **Done.**
 - [Phase 1: deterministic core in Go](phase-1-deterministic-core.md): PRNG, parameters, models, interventions, RK4, derived numbers, scenarios, presets, tested against the same SciPy fixtures and PRNG known answers. **Done.**
-- Phase 2: stochastic simulators and ensembles (Gillespie, chain-binomial) with goroutines.
+- [Phase 2: stochastic simulators and ensembles](phase-2-stochastic.md): Gillespie, chain-binomial, goroutines instead of web workers. **Done.**
 - Phase 3: fit mode (likelihoods, Nelder–Mead, Metropolis, diagnostics) with parallel chains.
 - Phase 4: input and output (CSV import, scenario files, exports, bundled datasets).
 - Phase 5: Wails shell, security rules, and the bridge between the UI and Go.
@@ -22,7 +22,7 @@ Goal: replace Electron and Node with Go while keeping what the app does, how it 
 ## How the comparison is measured
 
 - Same machine for both (Apple M2, 16 GB, macOS), same workloads, results saved as JSON in `bench/results/`.
-- JavaScript core: `npx vitest run --config bench/vitest.config.ts` (Node 22, one thread, after warm-up).
+- JavaScript core: `npx vitest run --config bench/vitest.config.ts` (Node 22, one thread, after warm-up). `bench/run-rounds.sh` alternates JavaScript and Go for several rounds, which keeps background load from favouring one side.
 - JavaScript app: `node bench/js/app-metrics.cjs <path to the packaged app>` (start-up and memory).
 - Go app: `go run ./cmd/appmetrics` from `go/` (same measurements).
 - Only numbers that were actually run are reported. Anything not measured is marked as such.

@@ -12,6 +12,7 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -20,6 +21,11 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+// appIcon is the window icon on Linux (macOS and Windows take theirs from the packaged app, built from the same file).
+//
+//go:embed build/appicon.png
+var appIcon []byte
 
 // dataDirectory is where the app keeps its few settings (the same folder name the Electron version used).
 func dataDirectory() string {
@@ -72,7 +78,8 @@ func main() {
 				}
 			},
 		},
-		Mac: &mac.Options{About: &mac.AboutInfo{Title: "OutbreakScope", Message: "An outbreak simulator for teaching.\nNot a forecast."}},
+		Linux: &linux.Options{Icon: appIcon, ProgramName: "OutbreakScope"},
+		Mac:   &mac.Options{About: &mac.AboutInfo{Title: "OutbreakScope", Message: "An outbreak simulator for teaching.\nNot a forecast."}},
 		OnStartup: func(c context.Context) {
 			ctx = c
 			app.startup(c)

@@ -20,7 +20,7 @@ Installers are on the [Releases page](https://github.com/reeper316099/OutbreakSc
 
 ## Go version (preview)
 
-A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller and uses less than half the memory, with only a small speed-up inside the app. It has not been released or tried by hand; see [the comparison](docs/go-port/phase-7-packaging-and-final.md).
+A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller and uses less than half the memory, with only a small speed-up inside the app. It is available as an unsigned [pre-release](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.0) and has not been tried by hand; see [the comparison](docs/go-port/phase-7-packaging-and-final.md).
 
 ## Features
 

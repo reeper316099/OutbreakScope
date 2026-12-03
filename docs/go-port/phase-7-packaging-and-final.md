@@ -5,7 +5,7 @@ Date: 2026-12-02.
 ## What was done
 
 - **CI for the Go app** (`.github/workflows/go.yml`) on Ubuntu 24.04, Windows and macOS: format check, vet, unit tests, race detector (Linux), a test build, then the start-up test and the end-to-end test of the real app with its window hidden.
-- **Packaging** (`.github/workflows/go-release.yml`): a universal macOS `.dmg`, a Windows zip and a Linux `tar.gz`. Run by hand it only produces downloads. A `go-v*` tag would also publish a **pre-release** with `SHA256SUMS`. **No tag was pushed and nothing was published.**
+- **Packaging** (`.github/workflows/go-release.yml`): a universal macOS `.dmg`, a Windows zip and a Linux `tar.gz`. Run by hand it only produces downloads. A `go-v*` tag would also publish a **pre-release** with `SHA256SUMS`. At the time of this report nothing had been published. **Update:** the owner then approved it, and [go-v0.2.0](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.0) was published as a pre-release; the three downloads match their published checksums, and v0.1.0 is still marked as the latest release.
 - The TypeScript bridge is now type-checked in the existing CI.
 
 ## Results (ran)
@@ -55,6 +55,5 @@ All measured on one Apple M2 Mac unless said otherwise.
 
 ## Decisions left to you
 
-1. Whether to publish a Go preview (`git tag -a go-v0.2.0 -m "Go preview"` and push the tag).
-2. Whether to move the remaining TypeScript maths and file handling to Go.
-3. Whether and when to retire the Electron app. Nothing has been deleted.
+1. Whether to move the remaining TypeScript maths and file handling to Go.
+2. Whether and when to retire the Electron app. Nothing has been deleted.

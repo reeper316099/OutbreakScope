@@ -1,19 +1,16 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-// Minimal flat config: type-aware rules across the four TS projects.
+// Minimal flat config: type-aware rules across the TS projects.
 export default tseslint.config(
   {
     ignores: [
-      'out/',
       'go/',
       'bench/',
       'dist/',
       'coverage/',
       'node_modules/',
-      'playwright-report/',
       'tools/',
-      'test-results/',
       '*.js',
     ],
   },
@@ -25,7 +22,6 @@ export default tseslint.config(
         project: [
           './tsconfig.renderer.json',
           './tsconfig.worker.json',
-          './tsconfig.node.json',
           './tsconfig.test.json',
         ],
         tsconfigRootDir: import.meta.dirname,

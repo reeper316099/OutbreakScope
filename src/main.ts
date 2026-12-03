@@ -149,7 +149,7 @@ function addCheck(id: string, ok: boolean, text: string): void {
   byId('checks').appendChild(li);
 }
 
-/** Runs the shell self-checks: preload API, no Node access, worker under CSP. */
+/** Runs the shell self-checks: bridge API, no Node access, worker under CSP. */
 async function selfChecks(): Promise<void> {
   const g = globalThis as Record<string, unknown>;
   addCheck(
@@ -161,7 +161,7 @@ async function selfChecks(): Promise<void> {
   addCheck(
     'check-api',
     keys === 'getAppInfo,openExternal,openFile,saveFile',
-    `Preload API surface: ${keys}`,
+    `Bridge API surface: ${keys}`,
   );
   appInfo = await api.getAppInfo();
   document.title = 'OutbreakScope';

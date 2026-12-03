@@ -24,8 +24,7 @@ var startedAt = time.Now()
 type AppInfo struct {
 	Name     string `json:"name"`
 	Version  string `json:"version"`
-	Electron string `json:"electron"` // kept for the About view; this app has no Electron
-	Chrome   string `json:"chrome"`   // the web view engine
+	Webview  string `json:"webview"` // the system web view engine
 	Platform string `json:"platform"`
 	Packaged bool   `json:"isPackaged"`
 }
@@ -36,7 +35,7 @@ type ExternalResult struct {
 	Message string `json:"message"`
 }
 
-// App holds the methods the web page can call. It is the Go counterpart of the Electron preload API: exactly four
+// App holds the methods the web page can call. It offers exactly four
 // functions (OpenFile, SaveFile, OpenExternal, GetAppInfo) plus Ready, which only reports start-up in test runs.
 type App struct {
 	ctx     context.Context
@@ -85,7 +84,7 @@ func (a *App) OpenExternal(url string) ExternalResult {
 // GetAppInfo describes the running app.
 func (a *App) GetAppInfo() AppInfo {
 	return AppInfo{
-		Name: "OutbreakScope", Version: version, Electron: "none (Go + Wails)", Chrome: webviewName(), Platform: runtime.GOOS,
+		Name: "OutbreakScope", Version: version, Webview: webviewName(), Platform: runtime.GOOS,
 		Packaged: os.Getenv("OUTBREAKSCOPE_DEV") != "1",
 	}
 }

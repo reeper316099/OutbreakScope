@@ -2,7 +2,7 @@ import type { MenuAction, OutbreakScopeApi } from './shared/types';
 
 declare global {
   interface Window {
-    /** Exposed by the sandboxed preload script (electron/preload.ts). */
+    /** Provided by the bridge script (go/cmd/buildfrontend/shim.js). */
     outbreakscope: OutbreakScopeApi;
   }
   interface WindowEventMap {

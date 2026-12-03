@@ -3,8 +3,7 @@ export namespace main {
 	export class AppInfo {
 	    name: string;
 	    version: string;
-	    electron: string;
-	    chrome: string;
+	    webview: string;
 	    platform: string;
 	    isPackaged: boolean;
 	
@@ -16,8 +15,7 @@ export namespace main {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.name = source["name"];
 	        this.version = source["version"];
-	        this.electron = source["electron"];
-	        this.chrome = source["chrome"];
+	        this.webview = source["webview"];
 	        this.platform = source["platform"];
 	        this.isPackaged = source["isPackaged"];
 	    }

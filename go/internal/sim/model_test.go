@@ -2,9 +2,9 @@ package sim
 
 import (
 	"math"
-	"net/url"
-	"strings"
 	"testing"
+
+	"github.com/reeper316099/outbreakscope/internal/shell"
 )
 
 func TestUnitConversionLayer(t *testing.T) {
@@ -292,11 +292,6 @@ func TestDescribeDifference(t *testing.T) {
 	}
 }
 
-var allowedHosts = map[string]bool{
-	"github.com": true, "doi.org": true, "pmc.ncbi.nlm.nih.gov": true, "pubmed.ncbi.nlm.nih.gov": true,
-	"data.cdc.gov": true, "www.cdc.gov": true, "www.census.gov": true, "www2.census.gov": true, "www.usa.gov": true,
-}
-
 func TestPresets(t *testing.T) {
 	presets := Presets()
 	if len(presets) != 7 {
@@ -336,8 +331,7 @@ func TestPresets(t *testing.T) {
 			t.Errorf("%s: needs at least one source", pr.ID)
 		}
 		for _, s := range pr.Sources {
-			u, err := url.Parse(s.URL)
-			if err != nil || !strings.HasPrefix(s.URL, "https://") || !allowedHosts[u.Hostname()] {
+			if !shell.IsAllowedExternalURL(s.URL) {
 				t.Errorf("%s: source %s is not an https link on the allowlist", pr.ID, s.URL)
 			}
 		}

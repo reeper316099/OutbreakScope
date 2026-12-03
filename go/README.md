@@ -1,6 +1,6 @@
-# OutbreakScope, Go version (preview)
+# OutbreakScope desktop app (Go)
 
-A [Wails](https://wails.io) desktop app: the numerical core, file rules and security checks are Go; the interface is the shared TypeScript UI in `../src` shown in the system web view. Teaching models, not forecasts. Reports comparing it with the Electron version: [docs/go-port](../docs/go-port/README.md).
+A [Wails](https://wails.io) desktop app: the numerical core, file rules and security checks are Go; the interface is the TypeScript UI in `../src` shown in the system web view. Teaching models, not forecasts. Reports comparing it with the Electron version: [docs/go-port](../docs/go-port/README.md).
 
 ## Build
 

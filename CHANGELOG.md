@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 (Go, pre-release)
+
+- Correct app icon (0.2.0 showed the framework's placeholder).
+- The Electron version and its Node build have been removed from the repository.
+
+## 0.2.0 (Go, pre-release)
+
+- Rebuilt as a Go and Wails desktop app: much smaller downloads, less memory; ensembles and fits run in Go.
+
 ## v0.1.0
 
 First release.

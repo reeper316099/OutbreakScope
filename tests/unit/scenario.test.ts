@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Scenario } from '../../src/shared/types';
-import { ALLOWED_EXTERNAL_HOSTS } from '../../electron/allowlist';
 import { PRESETS } from '../../src/sim/presets';
 import { describeDifference, runScenario, validateScenario } from '../../src/sim/scenario';
 import { userToInternal } from '../../src/sim/params';
@@ -103,22 +102,6 @@ describe('presets', () => {
           }),
         ),
       ).not.toThrow();
-    }
-  });
-  it('every non-hypothetical preset has at least one https source on the external-link allowlist; hypothetical ones say they are assumed', () => {
-    for (const pr of PRESETS) {
-      const assumed = [pr.r0, pr.incubationDays, pr.infectiousDays].every(
-        (v) => v === null || v.kind === 'assumed',
-      );
-      if (assumed) {
-        expect(pr.sources.length).toBe(0);
-      } else {
-        expect(pr.sources.length).toBeGreaterThan(0);
-        for (const s of pr.sources)
-          expect(
-            ALLOWED_EXTERNAL_HOSTS.has(new URL(s.url).hostname) && s.url.startsWith('https://'),
-          ).toBe(true);
-      }
     }
   });
   it('has unique ids', () => {

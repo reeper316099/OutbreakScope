@@ -8,7 +8,7 @@
     "src/shared/**/*.ts",
     "src/ui/history.ts",
     "src/env.d.ts",
-    "electron/allowlist.ts",
-    "electron/appPath.ts"
+    "src/csv.d.ts",
+    "vitest.config.ts"
   ]
 }

@@ -1,8 +1,8 @@
 name: Go release
 
-# Packages the Go version for macOS, Windows and Linux.
+# Packages the app for macOS, Windows and Linux.
 # Run by hand (Actions tab) to get the packages as downloads without publishing anything.
-# Pushing a tag like go-v0.2.0 also publishes them as a PRE-release. The Electron releases (v*) are not affected.
+# Pushing a tag like go-v0.2.0 also publishes them as a PRE-release.
 on:
   push:
     tags: ['go-v*']

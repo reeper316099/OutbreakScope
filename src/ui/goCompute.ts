@@ -1,7 +1,7 @@
 // The page's view of the Go "Compute" object bound by Wails, plus job ids and progress events.
-import type { ObservedSeries, Scenario } from '../../../src/shared/types';
-import type { FitConfig } from '../../../src/sim/fit';
-import type { FitRunOptions } from '../../../src/sim/fitRun';
+import type { ObservedSeries, Scenario } from '../shared/types';
+import type { FitConfig } from '../sim/fit';
+import type { FitRunOptions } from '../sim/fitRun';
 
 export interface WireOptimRun {
   x: number[];

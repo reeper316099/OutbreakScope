@@ -14,13 +14,9 @@ More screenshots (light and dark) are in [docs/screenshots](docs/screenshots).
 
 ## Download
 
-Installers are on the [Releases page](https://github.com/reeper316099/OutbreakScope/releases) once a version is tagged (see [RELEASING.md](RELEASING.md)): Windows installer and portable `.exe`, macOS `.dmg` (Apple silicon and Intel), Linux `AppImage` and `.deb`, plus `SHA256SUMS`.
+Get the [Go 0.2.1 pre-release](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.1): a universal macOS `.dmg` (Intel and Apple silicon), a Windows zip, a Linux `tar.gz` and `SHA256SUMS`. It is a Go and [Wails](https://wails.io) app that uses the operating system's web view. **It is not code-signed** (see [Unsigned apps](#unsigned-apps)) and has not yet been tried by hand.
 
-**The apps are not code-signed** (see [Unsigned apps](#unsigned-apps)).
-
-## Go version (preview)
-
-A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller and uses less than half the memory, with only a small speed-up inside the app. It is available as an unsigned [pre-release](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.0) and has not been tried by hand; see [the comparison](docs/go-port/phase-7-packaging-and-final.md).
+OutbreakScope was first built with Electron ([v0.1.0](https://github.com/reeper316099/OutbreakScope/releases/tag/v0.1.0)); that code has been removed and lives on in the git history. How the two compare is in [docs/go-port](docs/go-port/phase-7-packaging-and-final.md).
 
 ## Features
 
@@ -30,7 +26,7 @@ A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller an
 - Timed interventions (contact reduction, vaccination campaigns) shown as bands on the charts; overlaps have clear rules.
 - Compartment curves (counts or percent, log scale, hover values), daily/cumulative new infections, R_eff over time with the R_eff > 1 period shaded, text-table fallbacks for every chart.
 - Key numbers: peak and peak day, final size, herd immunity threshold, early growth rate, doubling time, R0, R_eff, total vaccinated.
-- Stochastic ensemble in background workers (progress, Cancel): realization lines, median and 50%/95% bands, deterministic curve, and the share of runs that fizzled out next to the theoretical value.
+- Stochastic ensemble in the background on all CPU cores (progress, Cancel): realization lines, median and 50%/95% bands, deterministic curve, and the share of runs that fizzled out next to the theoretical value.
 - Save up to three scenarios and overlay them with a differences table ("peak reduced by 42%, delayed by 11 days").
 - "How this works": flow diagram, MathML equations filled with your numbers, a worked day-0 example, an interactive RK4 step, and where each assumption breaks.
 - Save/open scenario JSON (validated), CSV and PNG export, undo/redo, back/forward between views, light/dark mode, keyboard operable.
@@ -40,7 +36,7 @@ A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller an
 - Import a CSV (BOM, delimiters, quotes, missing values, unsorted rows, weekly vs daily, bad values all handled and reported, nothing dropped silently) or use a bundled sample or synthetic data.
 - Observation model: reported cases = reporting fraction x onsets (optionally delayed). Poisson or negative-binomial likelihood.
 - Choose which parameters are fitted and which are fixed; priors are visible and editable.
-- Nelder-Mead optimiser with restarts, then 4 Metropolis chains in parallel workers.
+- Nelder-Mead optimiser with restarts, then 4 Metropolis chains in parallel.
 - Results: fitted curve with 50%/95% predictive bands over the data, posterior histograms with priors overlaid, R0-vs-reporting scatter, residuals, goodness of fit, identifiability and misfit warnings, R-hat, effective sample size, trace plots, an optional "illustrative projection (not a forecast)".
 - A fit that has not converged is labelled **NOT converged** and its numbers are hidden until you ask for them.
 - Reported cases are not infections: this is said on every fit.
@@ -62,62 +58,60 @@ All numbers are from real runs; details and tolerances are in [MODEL.md](MODEL.m
 | PRNG (xoshiro128**)                                                                                                                   | known-answer vectors from an independent Python implementation; uniformity chi-square below the p = 0.001 limit                         |
 | MCMC on known normals; R-hat/ESS on good and deliberately bad chains                                                                  | pass                                                                                                                                    |
 | Parameter recovery, 6 synthetic trials                                                                                                | 95% intervals contained the truth: R0 6/6, I0 6/6, reporting fraction 5/6; all 6 converged (six trials only catch gross miscalibration) |
-| Unit tests / coverage                                                                                                                 | **250 passed**; 96.4% statements on `src/sim` and `src/io`                                                                              |
-| End-to-end tests (Electron, hidden window, macOS)                                                                                     | **29 passed**, 2 skipped (they need an environment variable)                                                                            |
-| Security checks, network, keyboard, contrast                                                                                          | pass (see below)                                                                                                                        |
+| Go tests (core, files, shell rules)                                                                                                   | pass; statement coverage about 89 to 94% on the core, file and shell packages                                                           |
+| TypeScript unit tests (the parts of the maths and file handling still in the interface)                                               | **237 passed**                                                                                                                          |
+| End-to-end test of the real app, window hidden: ensemble, fit, cancel, open and save, blocked network and links                       | passed on macOS locally; passed on Linux, Windows and macOS in CI                                                                       |
+
+The SciPy cross-check of exported files was run against the Electron version; it is not automated for the Go app.
 
 One finding worth knowing: the peak of _I_ alone is **not** where R_eff = 1 in SEIR; it is the peak of E+I. The original idea ("S/N = 1/R0 at the peak of I") holds for SIR only. The test caught it.
 
 ## Run it
 
-Needs Node 22+.
+The app needs Go and the Wails CLI, not Node; see [go/README.md](go/README.md).
 
 ```bash
-npm ci
-npm run dev          # Electron with hot reload
-npm test             # unit tests (Vitest)
-npm run test:e2e     # builds, then drives the real Electron app with Playwright (hidden window)
-npm run typecheck    # tsc for the renderer, worker, node and test projects
-npm run lint
-npm run build        # production bundles in out/
-npm run dist         # installers for the current OS in dist/
-npm run dist:dir     # unpacked app only (fast)
+cd go && go run ./cmd/buildfrontend && wails build
 ```
 
-Regenerate the SciPy reference fixtures (needs Python with the pinned versions in `tools/requirements.txt`):
+```bash
+cd go && go test . ./internal/...
+```
+
+The interface's TypeScript (in `src/`) has its own checks, which do need Node 22+:
+
+```bash
+npm ci && npm run lint && npm run typecheck && npm test
+```
+
+Regenerate the SciPy reference fixtures (Python, pinned versions in `tools/requirements.txt`):
 
 ```bash
 python3 -m pip install -r tools/requirements.txt
 npm run ref:generate
 ```
 
-Run the independent cross-check and the packaged-app test:
-
-```bash
-CROSSCHECK_DIR=/tmp/cc npx playwright test tests/e2e/crosscheck.spec.ts && python3 -I tools/crosscheck.py /tmp/cc/*.csv
-npm run dist:dir && PACKAGED_APP="$PWD/dist/mac-arm64/OutbreakScope.app/Contents/MacOS/OutbreakScope" npx playwright test tests/e2e/packaged.spec.ts
-```
-
 ## Unsigned apps
 
-Installers are **not signed or notarized**; signing is on the stretch list. Your system will warn you:
+The downloads are **not signed by a developer or notarized**. Your system will warn you:
 
-- **Windows (SmartScreen, "Windows protected your PC / unknown publisher"):** click **More info**, then **Run anyway**.
-- **macOS (Gatekeeper, "cannot be opened because the developer cannot be verified"):** open the `.dmg`, drag OutbreakScope to Applications, then **right-click the app, choose Open, and click Open** once. If that is not offered: System Settings, Privacy & Security, scroll to the message about OutbreakScope and click **Open Anyway**. Advanced: `xattr -dr com.apple.quarantine /Applications/OutbreakScope.app`.
-- **Linux:** make the AppImage executable (`chmod +x OutbreakScope-*.AppImage`) and run it, or install the `.deb`. The Chromium sandbox needs user namespaces; if the AppImage refuses to start on a restricted system, see the Electron docs for the `chrome-sandbox` helper.
+- **Windows (SmartScreen):** click **More info**, then **Run anyway**. Needs the WebView2 runtime (preinstalled on Windows 11 and most Windows 10).
+- **macOS (Gatekeeper):** drag OutbreakScope to Applications. If it says the app is damaged or cannot be verified, run `xattr -cr /Applications/OutbreakScope.app`.
+- **Linux:** needs GTK 3 and WebKitGTK 4.1. Unpack the archive and run `./OutbreakScope`.
 
 ## What was tested where
 
-- **macOS (Apple silicon), this machine:** all unit and end-to-end tests ran and passed; the unpacked app and the `.dmg` were built, and the packaged app launched, ran a simulation and completed a small fit (ran and passed). The `.dmg` itself was not installed or mounted.
-- **Linux, Windows, and the macOS Intel build: UNTESTED LOCALLY, verified only by CI** (`.github/workflows`). The workflows have not run yet; a first failure there would not be surprising and is fixed by editing the YAML.
+- **macOS (Apple silicon):** unit tests and the hidden end-to-end test, run locally; start-up test of the downloaded `.dmg` app (0.2.0).
+- **Linux, Windows, macOS:** unit and end-to-end tests of test builds in CI.
+- **Not tested:** the downloaded Windows and Linux packages, the Intel half of the macOS app, the native file dialogs and menus, and any use by hand.
 
-## Manual click-through after installing
+## Manual click-through
 
-Launch and check the title; move the R0 slider and watch the chart and key numbers; add a contact reduction and see the band; run the stochastic ensemble, then run it again (identical output) and press Cancel on a long run; save a scenario, quit, relaunch and open it; export a CSV and a PNG; open Fit to data, choose a sample dataset, fit it and read the verdict and warnings; switch to dark mode, quit and relaunch (it should remember).
+Launch; move the R0 slider; add a contact reduction; run the stochastic ensemble twice (identical output) and cancel a long run; save a scenario, quit, relaunch and open it; export a CSV and a PNG; use the menus; fit a sample dataset and read the verdict; switch to dark mode, quit and relaunch.
 
 ## Security notes
 
-Electron runs with `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`. The app is served from a custom `app://` protocol that rejects path traversal, with a strict Content-Security-Policy (`default-src 'self'`, `worker-src 'self'`, `connect-src 'none'`, no `unsafe-*`). The preload exposes exactly four functions (`openFile`, `saveFile`, `openExternal`, `getAppInfo`); every argument is validated again in the main process (zod), file size (5 MB), type and text-only limits are enforced there, and only https links to an allowlist of hosts open in the system browser. New windows and navigation away are blocked, permissions are denied, and every http(s)/ws request is cancelled at the session level. There is no `eval`, no remote code, no backend and no network access at runtime; a unit test scans the source for forbidden APIs, and an end-to-end test records every request during a full click-through. All randomness in simulations comes from a seeded PRNG (the seed is shown and saved in exports); `Math.random` is banned by lint and by a test.
+The page runs in the system web view under a strict Content-Security-Policy (`default-src 'self'`, `connect-src 'none'`, no `unsafe-*`). It can call four functions for files, links and app info, plus the Go compute service; every request is checked again in Go (file type, 5 MB open and 50 MB save limits, no binary files, https links to an allowlist only). There is no backend and no network access by design. A system web view cannot cancel requests at the session level, so blocking relies on the policy, and link clicks are intercepted by a script. All randomness comes from a seeded PRNG.
 
 ## Limitations
 

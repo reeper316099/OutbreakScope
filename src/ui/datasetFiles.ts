@@ -1,22 +1,20 @@
-// Bundled datasets are compiled into the app by Vite (no file reads or network at runtime).
+// The bundled datasets, compiled into the app as text by the Go build tool (no file reads or network at run time).
 import { parseManifest } from '../io/datasets';
 import type { ManifestResult } from '../io/datasets';
+import flu2022 from '../../datasets/ut-flu-hosp-2022-23.csv';
+import flu2024 from '../../datasets/ut-flu-hosp-2024-25.csv';
+import manifestText from '../../datasets/manifest.json';
+import synthetic from '../../datasets/synthetic-seir-weekly.csv';
 
-// With query '?raw' and import 'default', Vite replaces each entry with the file's text.
-const csvFiles = import.meta.glob<string>('../../datasets/*.csv', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const manifestFiles = import.meta.glob<string>('../../datasets/manifest.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+const files: Record<string, string> = {
+  'ut-flu-hosp-2022-23.csv': flu2022,
+  'ut-flu-hosp-2024-25.csv': flu2024,
+  'synthetic-seir-weekly.csv': synthetic,
+};
 
-export const manifest: ManifestResult = parseManifest(Object.values(manifestFiles)[0] ?? '');
+export const manifest: ManifestResult = parseManifest(manifestText as unknown as string);
 
 /** Raw CSV text of a bundled file by file name, or undefined. */
 export function bundledCsv(file: string): string | undefined {
-  return Object.entries(csvFiles).find(([p]) => p.endsWith(`/${file}`))?.[1];
+  return files[file];
 }

@@ -47,4 +47,4 @@ You can still import any of these yourself through _File > Open CSV_.
 
 ## Algorithms and libraries
 
-xoshiro128** (Blackman & Vigna, public domain), BTRS binomial sampler (Hörmann 1993), Okabe–Ito colour palette (Okabe & Ito 2008). Libraries: Electron, Chart.js, zod (all MIT).
+xoshiro128** (Blackman & Vigna, public domain), BTRS binomial sampler (Hörmann 1993), Okabe–Ito colour palette (Okabe & Ito 2008). Libraries: Go (BSD), Wails (MIT), esbuild (MIT), Chart.js (MIT), zod (MIT).

@@ -40,13 +40,13 @@ export type OpenExternalResult = { ok: true } | { ok: false; message: string };
 export interface AppInfo {
   name: string;
   version: string;
-  electron: string;
-  chrome: string;
+  /** The system web view that draws the interface. */
+  webview: string;
   platform: string;
   isPackaged: boolean;
 }
 
-/** The ONLY API the preload script exposes to the renderer (as window.outbreakscope). */
+/** The file, link and app-info functions the bridge script exposes to the page (as window.outbreakscope). */
 export interface OutbreakScopeApi {
   openFile(request: OpenFileRequest): Promise<OpenFileResult>;
   saveFile(request: SaveFileRequest): Promise<SaveFileResult>;

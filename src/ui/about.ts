@@ -28,7 +28,7 @@ export function renderAbout(
       'p',
       { id: 'about-info', class: 'muted' },
       info
-        ? `Version ${info.version} · Electron ${info.electron} · Chromium ${info.chrome} · ${info.platform}`
+        ? `Version ${info.version} · ${info.webview} · ${info.platform}`
         : 'Version information unavailable.',
     ),
     h(
@@ -140,7 +140,7 @@ export function renderAbout(
         h(
           'li',
           {},
-          'Re-solving three scenarios exported from the app with SciPy (an independent implementation): the largest difference was 8.1e-10 of the population.',
+          'Re-solving three scenarios exported from the earlier Electron version with SciPy (an independent implementation): the largest difference was 8.1e-10 of the population.',
         ),
         h(
           'li',
@@ -153,7 +153,7 @@ export function renderAbout(
           'Stochastic simulators: reproducible from the seed, independent of worker count, mean close to the ODE, and the chance an outbreak fizzles out matches (1/R0)^k within sampling error (e.g. 0.502 measured vs 0.500 expected for k = 1, R0 = 2).',
         ),
       ),
-      h('p', { class: 'small muted' }, 'Run npm test to reproduce these checks.'),
+      h('p', { class: 'small muted' }, 'The tests in the project repository reproduce these checks.'),
     ),
     h(
       'section',
@@ -162,7 +162,7 @@ export function renderAbout(
       h(
         'p',
         {},
-        'OutbreakScope source code: MIT licence. Built with Electron (MIT), Chart.js (MIT) and zod (MIT). The random number generator is xoshiro128** by Blackman and Vigna (public domain). Link to the project: ',
+        'OutbreakScope source code: MIT licence. Built with Go (BSD), Wails (MIT), Chart.js (MIT) and zod (MIT). The random number generator is xoshiro128** by Blackman and Vigna (public domain). Link to the project: ',
         link(
           'github.com/reeper316099/OutbreakScope',
           'https://github.com/reeper316099/OutbreakScope',

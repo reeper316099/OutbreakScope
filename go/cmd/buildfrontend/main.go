@@ -1,11 +1,9 @@
 // buildfrontend builds the web user interface into frontend/dist using esbuild, which is itself a Go library, so building the
-// desktop app needs only Go: no Node, no npm. The TypeScript sources in ../src are shared with the Electron app; three modules
-// are swapped for Go-backed versions in frontend/bridge, and the two third-party libraries are vendored in frontend/vendor.
+// desktop app needs only Go: no Node, no npm. The TypeScript sources are in ../src, and the two third-party libraries are vendored in frontend/vendor.
 //
 // Usage (from the go/ folder):
 //
-//	go run ./cmd/buildfrontend              build the UI (heavy work done by Go)
-//	go run ./cmd/buildfrontend -js-compute  same UI, but heavy work in web workers (only used to compare speeds)
+//	go run ./cmd/buildfrontend              build the UI
 //	go run ./cmd/buildfrontend -vendor ../node_modules   regenerate frontend/vendor (only when upgrading a library)
 package main
 
@@ -56,16 +54,9 @@ func check(r api.BuildResult) {
 	}
 }
 
-// swaps redirects the modules that differ in the Go app.
-func swaps(jsCompute bool) api.Plugin {
+// plugin resolves the vendored libraries, reads the dataset manifest as text and points the worker URL at the built file.
+func plugin() api.Plugin {
 	return api.Plugin{Name: "outbreakscope", Setup: func(b api.PluginBuild) {
-		names := "datasetFiles"
-		if !jsCompute {
-			names += "|ensembleClient|fitClient"
-		}
-		b.OnResolve(api.OnResolveOptions{Filter: `^\./(` + names + `)$`}, func(a api.OnResolveArgs) (api.OnResolveResult, error) {
-			return api.OnResolveResult{Path: abs("frontend/bridge/" + strings.TrimPrefix(a.Path, "./") + ".ts")}, nil
-		})
 		b.OnResolve(api.OnResolveOptions{Filter: `^(chart\.js|zod)$`}, func(a api.OnResolveArgs) (api.OnResolveResult, error) {
 			file := "chart.js"
 			if a.Path == "zod" {
@@ -79,8 +70,7 @@ func swaps(jsCompute bool) api.Plugin {
 			s := string(data)
 			return api.OnLoadResult{Contents: &s, Loader: api.LoaderText}, err
 		})
-		// Point worker URLs at the built worker files.
-		b.OnLoad(api.OnLoadOptions{Filter: `[/\\]src[/\\]ui[/\\].*\.ts$`}, func(a api.OnLoadArgs) (api.OnLoadResult, error) {
+		b.OnLoad(api.OnLoadOptions{Filter: `[/\\]src[/\\]ui[/\\]workerPing\.ts$`}, func(a api.OnLoadArgs) (api.OnLoadResult, error) {
 			data, err := os.ReadFile(a.Path)
 			s := workerURL.ReplaceAllString(string(data), `new URL('./$1.worker.js', import.meta.url)`)
 			return api.OnLoadResult{Contents: &s, Loader: api.LoaderTS}, err
@@ -89,11 +79,11 @@ func swaps(jsCompute bool) api.Plugin {
 }
 
 // bundle builds one entry point into one file.
-func bundle(entry, outfile string, jsCompute bool) {
+func bundle(entry, outfile string) {
 	check(api.Build(api.BuildOptions{
 		EntryPoints: []string{entry}, Outfile: outfile, Bundle: true, Write: true, Format: api.FormatESModule,
 		MinifyWhitespace: true, MinifySyntax: true, MinifyIdentifiers: true, Engines: engines, Charset: api.CharsetUTF8,
-		Loader: map[string]api.Loader{".csv": api.LoaderText}, Plugins: []api.Plugin{swaps(jsCompute)}, LogLevel: api.LogLevelSilent,
+		Loader: map[string]api.Loader{".csv": api.LoaderText}, Plugins: []api.Plugin{plugin()}, LogLevel: api.LogLevelSilent,
 		LegalComments: api.LegalCommentsEndOfFile,
 	}))
 }
@@ -121,7 +111,6 @@ func vendor(nodeModules string) {
 }
 
 func main() {
-	jsCompute := flag.Bool("js-compute", false, "keep the heavy work in web workers (for speed comparison only)")
 	vendorFrom := flag.String("vendor", "", "regenerate frontend/vendor from this node_modules folder")
 	flag.Parse()
 	if *vendorFrom != "" {
@@ -136,14 +125,8 @@ func main() {
 	if err := os.MkdirAll(dst+"/assets", 0o755); err != nil {
 		fail(err)
 	}
-	bundle(src+"/main.ts", dst+"/assets/index.js", *jsCompute)
-	workers := []string{"ping"}
-	if *jsCompute {
-		workers = append(workers, "ensemble", "fit", "mcmc")
-	}
-	for _, w := range workers {
-		bundle(src+"/workers/"+w+".worker.ts", dst+"/assets/"+w+".worker.js", true)
-	}
+	bundle(src+"/main.ts", dst+"/assets/index.js")
+	bundle(src+"/workers/ping.worker.ts", dst+"/assets/ping.worker.js")
 	var css strings.Builder
 	for _, name := range []string{"tokens", "base", "components"} {
 		data, err := os.ReadFile(src + "/styles/" + name + ".css")
@@ -171,9 +154,5 @@ func main() {
 			fail(err)
 		}
 	}
-	mode := "Go"
-	if *jsCompute {
-		mode = "web workers"
-	}
-	fmt.Println("built", dst, "- heavy work in", mode)
+	fmt.Println("built", dst)
 }

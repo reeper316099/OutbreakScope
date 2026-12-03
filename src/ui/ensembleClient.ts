@@ -1,8 +1,9 @@
-// Runs stochastic realizations in several module Web Workers; reports progress and supports cancel (terminate).
-import type { EnsembleWorkerResponse, Scenario } from '../shared/types';
-import { emptyEnsemble, mergeChunk } from '../sim/ensemble';
+// Heavy work runs in Go: the stochastic
+// realizations run in Go on all CPU cores instead of in web workers.
+import { emptyEnsemble } from '../sim/ensemble';
 import type { EnsembleData } from '../sim/ensemble';
-import { uniformGrid } from '../sim/rk4';
+import type { Scenario } from '../shared/types';
+import { compute, nextJobId, onProgress as watch } from './goCompute';
 
 export type EnsembleOutcome =
   | { status: 'done'; data: EnsembleData; method: 'gillespie' | 'chain_binomial' }
@@ -14,61 +15,39 @@ export interface EnsembleJob {
   cancel: () => void;
 }
 
-/** Starts a job: splits the realizations over up to 4 workers (results are identical regardless of the split). */
+/** Starts a job in Go; reports progress and supports cancel. */
 export function startEnsemble(
   scenario: Scenario,
   onProgress: (fraction: number) => void,
 ): EnsembleJob {
-  const total = scenario.ensembleSize;
-  const nWorkers = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2, total));
-  const times = uniformGrid(scenario.params.horizonDays);
-  const data = emptyEnsemble(times, total);
-  const workers: Worker[] = [];
-  const doneBy = new Array<number>(nWorkers).fill(0);
-  let finished = 0;
-  let method: 'gillespie' | 'chain_binomial' = 'gillespie';
-  let settled = false;
-  let resolveOutcome: (o: EnsembleOutcome) => void = () => undefined;
+  const id = nextJobId();
+  const stop = watch(id, onProgress);
+  let cancelled = false;
+  let settle: (o: EnsembleOutcome) => void = () => undefined;
   const result = new Promise<EnsembleOutcome>((resolve) => {
-    resolveOutcome = resolve;
+    settle = resolve;
   });
-
-  /** Settles the job once and shuts every worker down. */
-  const settle = (o: EnsembleOutcome): void => {
-    if (settled) return;
-    settled = true;
-    for (const w of workers) w.terminate();
-    resolveOutcome(o);
+  void compute()
+    .RunEnsemble(id, scenario)
+    .then((reply) => {
+      if (cancelled || reply.status === 'cancelled') return settle({ status: 'cancelled' });
+      if (reply.status !== 'done') return settle({ status: 'error', message: reply.message });
+      const data = emptyEnsemble(Float64Array.from(reply.times), reply.major.length);
+      data.I.set(reply.I);
+      data.cumInfections.set(reply.cumInfections);
+      data.major.set(reply.major);
+      data.extinct.set(reply.extinct);
+      settle({ status: 'done', data, method: reply.method });
+    })
+    .catch((e: unknown) => settle({ status: 'error', message: String(e) }))
+    .finally(stop);
+  return {
+    result,
+    cancel: () => {
+      cancelled = true;
+      void compute().Cancel(id);
+      stop();
+      settle({ status: 'cancelled' });
+    },
   };
-
-  const per = Math.floor(total / nWorkers);
-  const extra = total % nWorkers;
-  let start = 0;
-  for (let i = 0; i < nWorkers; i++) {
-    const count = per + (i < extra ? 1 : 0);
-    const worker = new Worker(new URL('../workers/ensemble.worker.ts', import.meta.url), {
-      type: 'module',
-    });
-    workers.push(worker);
-    const index = i;
-    worker.onmessage = (event: MessageEvent<EnsembleWorkerResponse>): void => {
-      const msg = event.data;
-      if (msg.type === 'progress') {
-        doneBy[index] = msg.done;
-        onProgress(doneBy.reduce((a, b) => a + b, 0) / total);
-      } else if (msg.type === 'result') {
-        mergeChunk(data, msg);
-        method = msg.method;
-        finished++;
-        if (finished === nWorkers) settle({ status: 'done', data, method });
-      } else {
-        settle({ status: 'error', message: msg.message });
-      }
-    };
-    worker.onerror = (e): void =>
-      settle({ status: 'error', message: e.message || 'A worker failed.' });
-    worker.postMessage({ type: 'run', jobId: 1, scenario, start, count });
-    start += count;
-  }
-  return { result, cancel: () => settle({ status: 'cancelled' }) };
 }

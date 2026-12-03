@@ -18,7 +18,7 @@ function code(file: string): string {
     .replace(/^\s*\/\/.*$/gm, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 }
-const sources = [...files(path.join(root, 'src')), ...files(path.join(root, 'electron'))];
+const sources = files(path.join(root, 'src'));
 
 describe('code policy (rules 3, 6 and 9)', () => {
   const forbidden: [string, RegExp][] = [
@@ -29,27 +29,14 @@ describe('code policy (rules 3, 6 and 9)', () => {
     ['eval(', /\beval\s*\(/],
     ['new Function', /new\s+Function\s*\(/],
     ['Math.random', /Math\.random/],
-    [
-      'electron net module (main-process network)',
-      /from\s+'electron'[^;]*\bnet\b|\bnet\.(fetch|request)/,
-    ],
-    ['child_process', /child_process/],
-    ['nodeIntegration: true', /nodeIntegration:\s*true/],
-    ['sandbox: false', /sandbox:\s*false/],
-    ['contextIsolation: false', /contextIsolation:\s*false/],
     ['CDN script/style', /<(script|link)[^>]+https?:\/\//],
   ];
   for (const [label, re] of forbidden) {
-    it(`no "${label}" anywhere in src/ or electron/`, () => {
+    it(`no "${label}" anywhere in src/`, () => {
       const hits = sources.filter((f) => re.test(code(f))).map((f) => path.relative(root, f));
       expect(hits).toEqual([]);
     });
   }
-  it('main-process window settings are the locked-down ones', () => {
-    const main = readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
-    for (const s of ['contextIsolation: true', 'nodeIntegration: false', 'sandbox: true'])
-      expect(main).toContain(s);
-  });
   it('there are no TODO / FIXME / placeholder markers in shipped code', () => {
     const hits = sources
       .filter((f) => /\b(TODO|FIXME|XXX|lorem ipsum)\b/i.test(readFileSync(f, 'utf8')))

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (Go, pre-release)
+## 0.2.1 (Go)
 
 - Correct app icon (0.2.0 showed the framework's placeholder).
 - The Electron version and its Node build have been removed from the repository.

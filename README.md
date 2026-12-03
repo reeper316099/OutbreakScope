@@ -14,7 +14,7 @@ More screenshots (light and dark) are in [docs/screenshots](docs/screenshots).
 
 ## Download
 
-Get the [Go 0.2.1 pre-release](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.1): a universal macOS `.dmg` (Intel and Apple silicon), a Windows zip, a Linux `tar.gz` and `SHA256SUMS`. It is a Go and [Wails](https://wails.io) app that uses the operating system's web view. **It is not code-signed** (see [Unsigned apps](#unsigned-apps)) and has not yet been tried by hand.
+Get the [latest release, 0.2.1](https://github.com/reeper316099/OutbreakScope/releases/tag/go-v0.2.1): a universal macOS `.dmg` (Intel and Apple silicon), a Windows zip, a Linux `tar.gz` and `SHA256SUMS`. It is a Go and [Wails](https://wails.io) app that uses the operating system's web view. **It is not code-signed** (see [Unsigned apps](#unsigned-apps)) and has not yet been tried by hand.
 
 OutbreakScope was first built with Electron ([v0.1.0](https://github.com/reeper316099/OutbreakScope/releases/tag/v0.1.0)); that code has been removed and lives on in the git history. How the two compare is in [docs/go-port](docs/go-port/phase-7-packaging-and-final.md).
 

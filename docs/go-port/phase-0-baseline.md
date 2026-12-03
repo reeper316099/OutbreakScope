@@ -26,12 +26,12 @@ Date: 2026-12-02. Machine: Apple M2, 16 GB, macOS 27, Go 1.27.4, Wails 2.17.1, N
 
 ### Maths core, JavaScript baseline (Node, one thread, after warm-up)
 
-**Correction made in Phase 2.** The first version of this section reported 2.93 ms, 2.80 s and 1.31 s for the first three workloads. Those were measured while the Mac was very busy (iCloud sync, antivirus and Spotlight were all running after the project's `node_modules` was reinstalled; the load average was above 30 on 8 cores) and were inflated by about 2.5 times. In Phase 2 I re-ran the benchmarks three times, alternating JavaScript and Go, from a copy of the repo outside the synced folder. The corrected numbers are below, and Phase 1's speed-up claim was corrected to match. The fit numbers (last bullet) are still the old, inflated ones and are re-measured in Phase 3.
+**Correction made in Phase 2.** The first version of this section reported 2.93 ms, 2.80 s and 1.31 s for the first three workloads. Those were measured while the Mac was very busy (iCloud sync, antivirus and Spotlight were all running after the project's `node_modules` was reinstalled; the load average was above 30 on 8 cores) and were inflated by about 2.5 times. In Phase 2 I re-ran the benchmarks three times, alternating JavaScript and Go, from a copy of the repo outside the synced folder. The corrected numbers are below, and Phase 1's speed-up claim was corrected to match. The fit numbers (fourth bullet) were corrected in Phase 3.
 
 - Deterministic scenario (validate, solve 365 days, key numbers): **1.10 ms** each (three rounds: 1.10, 1.13, 1.16).
 - 1,000 stochastic realizations, chain-binomial, N = 1,000,000: **1.17 to 1.28 s**.
 - 200 exact Gillespie realizations, N = 10,000: **0.43 to 0.44 s**.
-- Full standard fit of the bundled synthetic data (OLD, inflated, to be re-measured): optimiser 3.2 s, then four chains of 15.4 to 17.2 s each, 68.4 s sequentially, or 20.3 s with the four chains in parallel as the app does it.
+- Full standard fit of the bundled synthetic data (re-measured in Phase 3; the first measurement, 68 s sequential and 20 s parallel, was inflated by the same load): optimiser 1.1 s, then four chains of 6.0 to 6.3 s each, **25.5 to 26.4 s** sequentially, or **7.3 to 7.5 s** with the four chains in parallel as the app does it.
 - Results that the Go port must reproduce: peak infectious 131,316 for the deterministic scenario; 1,000 of 1,000 major outbreaks and a mean peak of 130,083 for the chain-binomial ensemble; 196 of 200 for Gillespie; fit medians R0 2.394, I0 15.66, reporting fraction 0.2503, all converged.
 
 ### Go core

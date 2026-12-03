@@ -1,0 +1,62 @@
+{
+  "B1_digest_peak_infectious": 131315.89907069944,
+  "B1_solve_ms_per_scenario": 0.447298625,
+  "B2_chain_binomial_1000_runs_4_workers_ms": 211.790584,
+  "B2_chain_binomial_1000_runs_best_ms": 785.50325,
+  "B2_chain_binomial_1000_runs_ms": 785.595625,
+  "B2_chain_binomial_1000_runs_parallel_best_ms": 140.548042,
+  "B2_chain_binomial_1000_runs_parallel_ms": 144.072708,
+  "B2_digest_major_outbreaks": 1000,
+  "B2_digest_mean_peak_I": 130083.356,
+  "B3_digest_major_outbreaks": 196,
+  "B3_gillespie_200_runs_best_ms": 172.776458,
+  "B3_gillespie_200_runs_ms": 173.359958,
+  "B3_gillespie_200_runs_parallel_ms": 32.666291,
+  "B4_digest_converged": true,
+  "B4_digest_diagnostics": [
+    {
+      "name": "R0",
+      "rhat": 1.000911450946757,
+      "ess": 2206.255617424102
+    },
+    {
+      "name": "Initially infectious (I0)",
+      "rhat": 1.0011821809161268,
+      "ess": 2183.5759224340272
+    },
+    {
+      "name": "Reporting fraction (rho)",
+      "rhat": 1.0034413595383216,
+      "ess": 1288.826256807788
+    }
+  ],
+  "B4_digest_params": [
+    {
+      "median": 2.3938567647472526,
+      "name": "r0"
+    },
+    {
+      "median": 15.662723589761681,
+      "name": "i0"
+    },
+    {
+      "median": 0.2502978743993666,
+      "name": "rho"
+    }
+  ],
+  "B4_fit_assemble_ms": 5.109167,
+  "B4_fit_chain_ms_each": [
+    2604.650917,
+    2596.74125,
+    2611.565833,
+    2599.386792
+  ],
+  "B4_fit_optimize_ms": 462.6075,
+  "B4_fit_runfit_ms": 3275.058833,
+  "B4_fit_total_parallel_chains_ms": 3079.2825000000003,
+  "B4_fit_total_sequential_ms": 10880.061459,
+  "B4_parallel_equals_sequential": true,
+  "cpus": 8,
+  "date": "2026-12-03T00:52:30Z",
+  "runtime": "go1.27.4 darwin/arm64"
+}

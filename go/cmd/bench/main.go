@@ -4,11 +4,13 @@ package main
 
 import (
 	"context"
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
 	"runtime"
 	"sort"
+	"strconv"
 	"time"
 
 	"github.com/reeper316099/outbreakscope/internal/sim"
@@ -172,9 +174,103 @@ func main() {
 	}
 	out["B3_gillespie_200_runs_parallel_ms"] = median(par)
 
+	if os.Getenv("BENCH_FIT") == "1" {
+		benchFit(out)
+	}
+
 	b, _ := json.MarshalIndent(out, "", "  ")
 	fmt.Println(string(b))
 	if len(os.Args) > 1 {
 		_ = os.WriteFile(os.Args[1], append(b, '\n'), 0o644)
 	}
+}
+
+// loadSynthetic reads the bundled synthetic weekly dataset (columns day, reported_cases; day is the end day of each week).
+func loadSynthetic() sim.ObservedSeries {
+	f, err := os.Open("../datasets/synthetic-seir-weekly.csv")
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	rows, err := csv.NewReader(f).ReadAll()
+	if err != nil {
+		panic(err)
+	}
+	s := sim.ObservedSeries{Label: "synthetic-seir-weekly", IntervalDays: 7}
+	for _, r := range rows[1:] {
+		day, _ := strconv.ParseFloat(r[0], 64)
+		count, _ := strconv.ParseFloat(r[1], 64)
+		s.EndDays = append(s.EndDays, day)
+		s.Counts = append(s.Counts, count)
+	}
+	return s
+}
+
+// benchFit is B4: a full standard-length fit (optimiser, then four chains, then diagnostics), sequentially and with the chains in parallel.
+func benchFit(out map[string]any) {
+	series := loadSynthetic()
+	config := sim.SuggestConfig(series, sim.SuggestOptions{Model: sim.SEIR, Population: 1_000_000, IncubationDays: 3, InfectiousDays: 5})
+	opts := sim.DefaultRun().WithLength("standard")
+	ev := sim.NewFitEvaluator(config, series)
+
+	ta := time.Now()
+	optim, err := sim.OptimizeFit(ev, opts, nil)
+	if err != nil {
+		panic(err)
+	}
+	optimizeMs := ms(time.Since(ta))
+	var chainMs []float64
+	chains := make([]sim.ChainResult, opts.Chains)
+	for i := range chains {
+		tc := time.Now()
+		if chains[i], err = sim.SampleChain(ev, optim.Best.X, i, opts, nil); err != nil {
+			panic(err)
+		}
+		chainMs = append(chainMs, ms(time.Since(tc)))
+	}
+	tb := time.Now()
+	fit := sim.AssembleFit(ev, optim, chains)
+	assembleMs := ms(time.Since(tb))
+	total := optimizeMs + assembleMs
+	longest := 0.0
+	for _, c := range chainMs {
+		total += c
+		if c > longest {
+			longest = c
+		}
+	}
+	out["B4_fit_optimize_ms"] = optimizeMs
+	out["B4_fit_chain_ms_each"] = chainMs
+	out["B4_fit_assemble_ms"] = assembleMs
+	out["B4_fit_total_sequential_ms"] = total
+	out["B4_fit_total_parallel_chains_ms"] = optimizeMs + longest + assembleMs
+	out["B4_digest_converged"] = fit.Verdict.Converged
+	var params []map[string]any
+	for i, d := range fit.Defs {
+		params = append(params, map[string]any{"name": string(d.Name), "median": fit.Summaries[i].Median})
+	}
+	out["B4_digest_params"] = params
+	out["B4_digest_diagnostics"] = fit.Diagnostics
+	delete(out, "B4_note")
+
+	// The real thing: RunFit with the chains on goroutines (three repetitions; the first also checks the result equals the sequential one).
+	var par []float64
+	for rep := 0; rep < 3; rep++ {
+		t := time.Now()
+		res, err := sim.RunFit(context.Background(), config, series, opts, nil)
+		if err != nil {
+			panic(err)
+		}
+		par = append(par, ms(time.Since(t)))
+		if rep == 0 {
+			same := len(res.Draws) == len(fit.Draws)
+			for i := 0; same && i < len(res.Draws); i++ {
+				for j := range res.Draws[i] {
+					same = same && res.Draws[i][j] == fit.Draws[i][j]
+				}
+			}
+			out["B4_parallel_equals_sequential"] = same
+		}
+	}
+	out["B4_fit_runfit_ms"] = median(par)
 }

@@ -24,3 +24,6 @@ func chooseSavePath(ctx context.Context, f shell.Filter, defaultName string) (st
 		Filters:         []runtime.FileFilter{{DisplayName: f.Name, Pattern: f.Pattern()}},
 	})
 }
+
+// afterReady is a hook for test builds; release builds do nothing here.
+func afterReady(context.Context) {}

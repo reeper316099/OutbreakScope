@@ -30,13 +30,26 @@
   // A web view that is not visible (automated test runs keep the window out of sight) stops animation frames, which would
   // stop the page from drawing at all. In that case frames are driven by a timer instead; a visible window is never affected.
   if (document.visibilityState === 'hidden') {
+    // Timers in a hidden web view are throttled or paused, so test builds also call window.__tick from Go.
+    var frames = new Map();
+    var lastFrame = 0;
+    var runFrame = function (id) {
+      var callback = frames.get(id);
+      if (!callback) return;
+      frames.delete(id);
+      callback(performance.now());
+    };
     window.requestAnimationFrame = function (callback) {
-      return setTimeout(function () {
-        callback(performance.now());
-      }, 16);
+      var id = ++lastFrame;
+      frames.set(id, callback);
+      setTimeout(runFrame, 16, id);
+      return id;
     };
     window.cancelAnimationFrame = function (id) {
-      clearTimeout(id);
+      frames.delete(id);
+    };
+    window.__frames = function () {
+      Array.from(frames.keys()).forEach(runFrame);
     };
   }
 

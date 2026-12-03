@@ -2,7 +2,10 @@ module github.com/reeper316099/outbreakscope
 
 go 1.27
 
-require github.com/wailsapp/wails/v2 v2.17.1
+require (
+	github.com/evanw/esbuild v0.28.2
+	github.com/wailsapp/wails/v2 v2.17.1
+)
 
 require (
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect

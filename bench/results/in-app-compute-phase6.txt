@@ -1,0 +1,10 @@
+jsapp 1 ensemble=464 fit=3948 pass=1
+e2eapp 1 ensemble=350 fit=3596 pass=1
+jsapp 2 ensemble=420 fit=3911 pass=1
+e2eapp 2 ensemble=274 fit=3509 pass=1
+jsapp 3 ensemble=419 fit=3921 pass=1
+e2eapp 3 ensemble=281 fit=3542 pass=1
+jsapp 4 ensemble=429 fit=3931 pass=1
+e2eapp 4 ensemble=276 fit=3534 pass=1
+jsapp 5 ensemble=418 fit=3927 pass=1
+e2eapp 5 ensemble=300 fit=3711 pass=1

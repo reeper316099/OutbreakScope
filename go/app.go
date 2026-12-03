@@ -106,6 +106,7 @@ func webviewName() string {
 // prints the start-up time and the self-check results on standard output, which the automated smoke test and the benchmark read.
 func (a *App) Ready(checks string) {
 	a.once.Do(func() {
+		defer afterReady(a.ctx) // does nothing in release builds
 		if os.Getenv("OUTBREAKSCOPE_METRICS") != "1" {
 			return
 		}

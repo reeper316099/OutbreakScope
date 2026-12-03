@@ -16,7 +16,7 @@ Goal: replace Electron and Node with Go while keeping what the app does, how it 
 - [Phase 3: fit mode](phase-3-fit.md): likelihoods, Nelder–Mead, Metropolis, diagnostics, parallel chains. **Done.**
 - [Phase 4: file input and output](phase-4-io.md): CSV import, scenario files, exports, bundled datasets. **Done.**
 - [Phase 5: the Go desktop shell](phase-5-shell.md): Wails window, security rules and the bridge; the full UI runs in a Go app. **Done.**
-- Phase 6: connect the Go core to the UI, drop the Node build step, end-to-end tests.
+- [Phase 6: Go does the heavy work in the app](phase-6-compute.md): ensembles and fits in Go, no Node at build time, end-to-end test. **Done** (the light maths and file handling are still TypeScript; see the report).
 - Phase 7: packaging, CI and release for macOS, Windows and Linux, and the final comparison.
 
 ## How the comparison is measured

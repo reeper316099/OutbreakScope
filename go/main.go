@@ -62,7 +62,7 @@ func main() {
 			Middleware: func(next http.Handler) http.Handler { return shell.Headers(next) },
 		},
 		Menu: buildMenu(getCtx),
-		Bind: []interface{}{app},
+		Bind: []interface{}{app, &Compute{app: app}},
 		SingleInstanceLock: &options.SingleInstanceLock{
 			UniqueId: "com.reeper316099.outbreakscope",
 			OnSecondInstanceLaunch: func(options.SecondInstanceData) {

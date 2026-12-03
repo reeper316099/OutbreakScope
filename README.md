@@ -18,6 +18,10 @@ Installers are on the [Releases page](https://github.com/reeper316099/OutbreakSc
 
 **The apps are not code-signed** (see [Unsigned apps](#unsigned-apps)).
 
+## Go version (preview)
+
+A Go/Wails version lives in [go/](go/README.md). It is about 29 times smaller and uses less than half the memory, with only a small speed-up inside the app. It has not been released or tried by hand; see [the comparison](docs/go-port/phase-7-packaging-and-final.md).
+
 ## Features
 
 **Milestone A: Scenario mode**
